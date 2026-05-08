@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AeroAssist Nova | Chatbot Aéronautique</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --bg:#f4faff;
+  --bg2:#eaf6ff;
+  --card:#ffffff;
+  --card2:#f8fcff;
+  --text:#132238;
+  --muted:#6c7f93;
+  --soft:#91a7bb;
+  --line:#d8eaf8;
+  --line2:#bfe0f5;
+  --blue:#0ea5e9;
+  --blue2:#38bdf8;
+  --blue3:#e3f5ff;
+  --nav:#f7fbff;
+  --green:#14a36f;
+  --red:#e5484d;
+  --orange:#f59e0b;
+  --shadow:0 22px 60px rgba(24,97,150,.13);
+  --shadow2:0 10px 28px rgba(24,97,150,.09);
+  --radius:22px;
+  --side:312px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);overflow:hidden}
+body{
+  background:
+    radial-gradient(circle at 4% 0%,rgba(56,189,248,.25),transparent 36%),
+    radial-gradient(circle at 100% 12%,rgba(14,165,233,.15),transparent 38%),
+    linear-gradient(180deg,#fbfdff 0%,#eef8ff 100%);
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.mobile-auth-brand{display:none}
+/* ===== AUTH ===== */
+.auth{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#f8fcff,#eaf7ff)}
+.auth:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 20%,rgba(14,165,233,.18),transparent 34%),radial-gradient(circle at 82% 80%,rgba(125,211,252,.32),transparent 38%)}
+.auth-card{position:relative;width:min(1080px,calc(100vw - 40px));min-height:min(620px,calc(100vh - 40px));max-height:calc(100vh - 40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.78fr);border:1px solid rgba(184,221,245,.9);border-radius:30px;background:rgba(255,255,255,.80);backdrop-filter:blur(24px);box-shadow:0 35px 100px rgba(25,92,145,.18);overflow:hidden}
+.auth-left{padding:32px 34px 28px;background:linear-gradient(145deg,#fff 0%,#eff9ff 100%);position:relative;overflow:auto}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.mark{width:48px;height:48px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#0284c7,#7dd3fc);color:white;font-weight:900;letter-spacing:-.06em;box-shadow:0 16px 40px rgba(14,165,233,.28)}
+.brand b{font-size:20px;letter-spacing:-.04em}
+.brand span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.auth-left h1{font-size:32px;line-height:1.05;letter-spacing:-.055em;margin:22px 0 14px;max-width:430px}
+.auth-left p{color:#5d7288;font-size:14px;line-height:1.65;margin:0;max-width:480px}
+.feature-list{display:grid;gap:10px;margin-top:22px}
+.feature{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.76);border:1px solid var(--line);border-radius:16px;padding:12px}
+.feature i{width:20px;height:20px;border-radius:50%;background:var(--blue3);color:var(--blue);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:11px;flex:0 0 auto}
+.auth-right{padding:32px;background:#fff;border-left:1px solid var(--line);display:flex;align-items:center;overflow:auto}
+.auth-panel{width:100%}
+.tabs{display:flex;gap:8px;background:#f0f8fe;border:1px solid var(--line);padding:5px;border-radius:17px;margin-bottom:26px}
+.tab{flex:1;border:0;background:transparent;border-radius:13px;padding:12px;font-weight:800;color:var(--muted)}
+.tab.active{background:#fff;color:#075985;box-shadow:var(--shadow2)}
+.form-title{font-size:24px;letter-spacing:-.04em;margin:0 0 7px}
+.form-note{margin:0 0 20px;color:var(--muted);line-height:1.55;font-size:14px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:13px;font-weight:800;color:#2c4156;margin-bottom:8px}
+.field input{width:100%;border:1px solid var(--line2);background:#fbfdff;border-radius:15px;padding:13px 14px;outline:0;transition:.17s}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(14,165,233,.12);background:#fff}
+.btn-primary{width:100%;border:0;border-radius:15px;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;font-weight:900;padding:14px 18px;box-shadow:0 12px 28px rgba(14,165,233,.22);transition:.17s}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 18px 42px rgba(14,165,233,.32)}
+.auth-error{min-height:20px;margin-top:12px;color:var(--red);font-size:13px;font-weight:700}
+.auth-help{font-size:12px;color:var(--soft);line-height:1.55;margin-top:14px}
+
+/* ===== APP ===== */
+.app{height:100vh;display:grid;grid-template-columns:var(--side) minmax(0,1fr)}
+.sidebar{height:100vh;background:rgba(255,255,255,.82);border-right:1px solid var(--line);backdrop-filter:blur(18px);display:flex;flex-direction:column;z-index:5}
+.side-head{padding:16px 18px 16px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px}
+.logo .mark{width:42px;height:42px;border-radius:16px}
+.logo-title{font-weight:900;font-size:18px;letter-spacing:-.04em}
+.logo-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.new-btn{margin-top:18px;border:1px solid var(--line2);background:#fff;border-radius:17px;width:100%;padding:13px 14px;font-weight:900;color:#123a56;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:var(--shadow2);transition:.17s}
+.new-btn:hover{border-color:#9eddf7;color:#0369a1;transform:translateY(-1px)}
+.side-block{padding:16px 18px;border-bottom:1px solid var(--line)}
+.block-title{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--soft);font-weight:900;margin-bottom:11px}
+.search{position:relative}
+.search input{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:11px 12px 11px 36px;outline:0;color:var(--text)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--soft)}
+.quick{display:grid;gap:6px}
+.quick button{border:1px solid transparent;background:transparent;border-radius:14px;padding:11px 12px;text-align:left;color:#2e4860;transition:.16s}
+.quick button:hover{background:var(--blue3);border-color:#c9eafd;color:#075985}
+.doc-list,.history{overflow:auto}
+.history{flex:1;padding:10px 12px}
+.item{border:1px solid transparent;border-radius:15px;padding:12px;margin-bottom:6px;color:#2e4860;transition:.16s}
+.item:hover,.item.active{background:#f2f9ff;border-color:var(--line)}
+.item b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item span{display:block;margin-top:5px;color:var(--soft);font-size:11px}
+.userbox{padding:15px 18px;border-top:1px solid var(--line);background:#fbfdff;display:flex;align-items:center;gap:12px}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0284c7,#7dd3fc);color:white;font-weight:900}
+.userdata{min-width:0;flex:1}
+.userdata b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.userdata span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logout{border:0;background:transparent;color:var(--muted);font-weight:900;border-radius:12px;padding:9px}
+.logout:hover{background:#f1f8ff;color:var(--red)}
+
+/* ===== MAIN ===== */
+.main{height:100vh;display:grid;grid-template-rows:74px minmax(0,1fr);min-width:0}
+.top{height:74px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:4}
+.top-left{display:flex;align-items:center;gap:12px;min-width:0}
+.mobile{display:none}
+.top h2{font-size:18px;margin:0;letter-spacing:-.035em}
+.top p{font-size:12px;color:var(--muted);margin:3px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:9px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;color:#35506a;font-size:12px;font-weight:800;white-space:nowrap}
+.pill:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(20,163,111,.12);margin-right:8px}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:14px;width:41px;height:41px;color:#526b82;display:grid;place-items:center;transition:.16s}
+.iconbtn:hover{background:#f4fbff;border-color:#ace0f8;color:#0369a1}
+
+.chat-area{min-height:0;display:flex;justify-content:center}
+.chat{width:min(1040px,100%);display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.messages{overflow-y:auto;padding:34px 30px 20px;scroll-behavior:smooth}
+.welcome{padding:34px 0;text-align:center}
+.welcome-card{background:rgba(255,255,255,.82);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:34px;padding:34px 34px;max-width:870px;margin:0 auto}
+.welcome .mark{margin:0 auto 20px;width:68px;height:68px;border-radius:25px;font-size:25px}
+.welcome h1{font-size:40px;line-height:1.08;letter-spacing:-.065em;margin:0 0 13px}
+.welcome p{margin:0 auto;color:#60768c;line-height:1.72;max-width:690px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:28px}
+.suggest{border:1px solid var(--line);background:#fff;border-radius:20px;padding:17px;text-align:left;box-shadow:var(--shadow2);transition:.17s}
+.suggest:hover{transform:translateY(-2px);border-color:#a7e0f8;box-shadow:0 18px 42px rgba(14,165,233,.13)}
+.suggest b{display:block;color:#075985;font-size:13px;margin-bottom:6px}
+.suggest span{color:var(--muted);font-size:13px;line-height:1.5}
+
+.msg{display:flex;gap:12px;margin:0 auto 22px;max-width:920px;animation:up .24s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.user{justify-content:flex-end}
+.msg-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:0 0 auto;font-size:13px}
+.bot-logo-avatar{width:26px;height:26px;border-radius:50%;object-fit:contain;display:block;background:transparent;padding:0}
+.msg.bot .msg-avatar{
+  background:#ffffff;
+  border:1px solid #bde6f9;
+  box-shadow:0 8px 20px rgba(14,105,165,.12);
+  overflow:hidden;
+}
+
+.msg.bot .msg-avatar{background:#e5f6ff;color:#0369a1;border:1px solid #bde6f9}
+.msg.user .msg-avatar{order:2;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff}
+.bubble-wrap{min-width:0}
+.bubble{max-width:min(790px,calc(100vw - 160px));background:#fff;border:1px solid var(--line);border-radius:24px;border-top-left-radius:8px;padding:17px 19px;line-height:1.68;font-size:15px;box-shadow:var(--shadow2);overflow-wrap:anywhere}
+.msg.user .bubble{background:linear-gradient(145deg,#e8f8ff,#fff);border-color:#b9e5f8;border-top-left-radius:24px;border-top-right-radius:8px}
+.bubble p{margin:0 0 10px}
+.bubble p:last-child{margin-bottom:0}
+.bubble h3{margin:0 0 9px;color:#075985;font-size:16px}
+.bubble strong{color:#075985}
+.bubble ul,.bubble ol{margin:8px 0 8px 19px;padding-left:8px}
+.bubble li{margin:5px 0}
+.meta{display:flex;gap:8px;align-items:center;margin-top:7px;color:var(--soft);font-size:11px}
+.msg.user .meta{justify-content:flex-end}
+.tool{border:0;background:transparent;color:var(--soft);font-size:11px;padding:2px 5px;border-radius:8px}
+.tool:hover{background:#eff8ff;color:#0369a1}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.file-card{border:1px solid #c9e8f8;background:#f3fbff;border-radius:15px;padding:9px 10px;display:flex;align-items:center;gap:9px;max-width:310px;color:#28465d;font-size:12px}
+.file-card img{width:46px;height:46px;object-fit:cover;border-radius:11px;border:1px solid var(--line)}
+.file-type{width:38px;height:38px;border-radius:11px;background:#dff4ff;color:#0284c7;font-weight:900;display:grid;place-items:center;font-size:11px}
+
+/* composer */
+.composer-wrap{padding:16px 30px 24px;background:linear-gradient(180deg,rgba(244,250,255,0),rgba(244,250,255,1) 34%)}
+.composer{background:rgba(255,255,255,.95);border:1px solid var(--line2);border-radius:28px;box-shadow:0 20px 60px rgba(14,105,165,.14);padding:10px;transition:.18s}
+.composer:focus-within{border-color:#86d7f8;box-shadow:0 24px 74px rgba(14,165,233,.20)}
+.pending{display:none;gap:8px;flex-wrap:wrap;padding:7px 8px 10px}
+.pending.show{display:flex}
+.pfile{display:flex;align-items:center;gap:8px;background:#eef9ff;border:1px solid #c9e9f8;border-radius:15px;padding:8px 10px;color:#29465e;font-size:12px}
+.pfile button{border:0;background:transparent;color:var(--red);font-weight:900}
+.row{display:flex;align-items:flex-end;gap:8px}
+.plus,.send{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;flex:0 0 auto;transition:.17s}
+.plus{background:#f0f8fe;color:#155e83;border:1px solid #c7e6f7}
+.plus:hover{background:#e0f4ff;transform:translateY(-1px)}
+.send{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;box-shadow:0 12px 28px rgba(14,165,233,.25)}
+.send:hover{transform:translateY(-1px);box-shadow:0 16px 36px rgba(14,165,233,.30)}
+.send:disabled{background:#c7d8e5;box-shadow:none;cursor:not-allowed;transform:none}
+textarea{flex:1;border:0;outline:0;background:transparent;resize:none;min-height:44px;max-height:180px;padding:12px 4px;color:var(--text);font-size:15px;line-height:1.55}
+textarea::placeholder{color:#8ca1b3}
+.note{display:flex;justify-content:space-between;gap:12px;margin-top:9px;padding:0 8px;color:var(--soft);font-size:11px}
+.typing{display:flex;gap:5px;height:22px;align-items:center}
+.typing span{width:7px;height:7px;border-radius:50%;background:#38bdf8;animation:t 1.15s infinite}
+.typing span:nth-child(2){animation-delay:.16s}.typing span:nth-child(3){animation-delay:.32s}
+@keyframes t{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+
+/* document panel */
+.doc-drawer{position:fixed;right:22px;top:88px;width:380px;max-width:calc(100vw - 44px);max-height:calc(100vh - 112px);background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 28px 80px rgba(26,83,130,.19);z-index:20;display:none;overflow:hidden}
+.doc-drawer.show{display:flex;flex-direction:column}
+.drawer-head{padding:18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer-head b{font-size:16px}
+.drawer-body{padding:14px;overflow:auto}
+.doc{border:1px solid var(--line);background:#f8fcff;border-radius:17px;padding:12px;margin-bottom:10px}
+.doc b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.doc-actions{display:flex;gap:8px;margin-top:10px}
+.small{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 10px;font-size:12px;font-weight:800;color:#36536c}
+.small:hover{border-color:#a7dff8;color:#0369a1}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,45,70,.28);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:30;padding:24px}
+.modal.show{display:flex}
+.modal-card{width:min(560px,100%);background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 90px rgba(20,80,125,.22);padding:26px}
+.modal-card h3{margin:0 0 8px;font-size:24px;letter-spacing:-.045em}
+.modal-card p{margin:0 0 20px;color:var(--muted);line-height:1.65}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.btn-secondary{border:1px solid var(--line);background:#fff;color:#334a60;font-weight:900;border-radius:14px;padding:12px 16px}
+.btn-danger{border:0;background:var(--red);color:#fff;font-weight:900;border-radius:14px;padding:12px 16px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0f2538;color:#fff;border-radius:999px;padding:12px 18px;box-shadow:0 18px 44px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:.2s;z-index:60;font-size:13px;font-weight:800}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c7deef;border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:#9ccfeb}
+
+.brand-mark-img{display:block;height:44px;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(14,105,165,.10))}
+.side-brand-img{display:block;height:36px;width:auto;max-width:min(100%,210px);object-fit:contain}
+.welcome-brand-img{display:block;height:72px;width:auto;max-width:min(100%,340px);object-fit:contain;margin:0 auto 16px;filter:drop-shadow(0 10px 22px rgba(14,105,165,.10))}
+
+
+@media (max-width: 1220px){
+  .auth-card{width:min(1000px,calc(100vw - 28px));grid-template-columns:minmax(0,1fr) minmax(340px,.82fr)}
+  .brand-image{height:44px;max-width:270px}
+  .auth-left h1{font-size:29px;max-width:390px}
+}
+@media (max-width: 980px){
+  .brand-image{height:40px;max-width:240px}
+  .welcome-brand-img{height:62px;max-width:280px}
+}
+@media (max-width: 760px){
+  .auth-card{grid-template-columns:1fr;min-height:auto;max-height:calc(100vh - 24px)}
+  .auth-left{display:none}
+  .auth-right{padding:24px}
+  .brand-image{height:38px;max-width:220px}
+}
+
+@media(max-width:980px){
+  .brand-image{display:block;height:48px;width:auto;max-width:min(100%,300px);object-fit:contain;filter:drop-shadow(0 8px 16px rgba(14,105,165,.10))}
+  .side-brand-img{display:block;height:36px;width:auto;max-width:min(100%,210px);object-fit:contain}
+  .welcome-brand-img{display:block;height:72px;width:auto;max-width:min(100%,340px);object-fit:contain;margin:0 auto 16px;filter:drop-shadow(0 10px 22px rgba(14,105,165,.10))}
+}
+@media(max-width:680px){
+  .brand-image{display:block;height:48px;width:auto;max-width:min(100%,300px);object-fit:contain;filter:drop-shadow(0 8px 16px rgba(14,105,165,.10))}
+  .welcome-brand-img{display:block;height:72px;width:auto;max-width:min(100%,340px);object-fit:contain;margin:0 auto 16px;filter:drop-shadow(0 10px 22px rgba(14,105,165,.10))}
+  .side-brand-img{display:block;height:36px;width:auto;max-width:min(100%,210px);object-fit:contain}
+}
+
+@media(max-width:980px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:312px;transform:translateX(-105%);transition:.22s;box-shadow:0 20px 80px rgba(0,0,0,.16)}
+  .sidebar.open{transform:translateX(0)}
+  .mobile{display:grid}
+  .pill{display:none}
+}
+@media(max-width:680px){
+  .auth-card{position:relative;width:min(1080px,calc(100vw - 40px));min-height:min(620px,calc(100vh - 40px));max-height:calc(100vh - 40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,.78fr);border:1px solid rgba(184,221,245,.9);border-radius:30px;background:rgba(255,255,255,.80);backdrop-filter:blur(24px);box-shadow:0 35px 100px rgba(25,92,145,.18);overflow:hidden}
+  .auth-left{padding:32px 34px 28px;background:linear-gradient(145deg,#fff 0%,#eff9ff 100%);position:relative;overflow:auto}
+  .auth-right{padding:32px;background:#fff;border-left:1px solid var(--line);display:flex;align-items:center;overflow:auto}
+  .top{padding:0 14px}
+  .top h2{font-size:16px}
+  .messages{padding:22px 14px}
+  .composer-wrap{padding:12px 12px 18px}
+  .bubble{max-width:calc(100vw - 76px)}
+  .suggestions{grid-template-columns:1fr}
+  .welcome-card{padding:30px 18px}.welcome h1{font-size:31px}
+  .note{display:none}
+}
+
+.brand-image{height:34px !important;max-width:86px !important;width:auto !important;object-fit:contain !important;display:block;filter:drop-shadow(0 4px 10px rgba(14,105,165,.10))}
+.side-brand-img{height:22px !important;max-width:58px !important;width:auto !important;object-fit:contain !important;display:block}
+.welcome-brand-img{height:34px !important;max-width:86px !important;width:auto !important;object-fit:contain !important;display:block;margin:0 auto 12px !important;filter:drop-shadow(0 4px 10px rgba(14,105,165,.10))}
+.bot-logo-avatar{width:22px !important;height:22px !important;object-fit:contain !important;display:block;background:transparent;padding:0}
+.msg.bot .msg-avatar{padding:2px !important}
+.auth-logo{margin-bottom:8px !important}
+.logo{gap:8px !important;min-height:30px !important}
+.logo-title{font-size:15px !important;line-height:1.1 !important}
+.logo-sub{font-size:10px !important;line-height:1.1 !important}
+.side-head{padding:12px 16px 12px !important}
+.welcome-card{padding:28px 28px !important}
+@media (max-width: 980px){
+  .brand-image{height:30px !important;max-width:74px !important}
+  .side-brand-img{height:20px !important;max-width:52px !important}
+  .welcome-brand-img{height:30px !important;max-width:74px !important}
+}
+@media (max-width: 680px){
+  .brand-image{height:26px !important;max-width:64px !important}
+  .side-brand-img{height:18px !important;max-width:46px !important}
+  .welcome-brand-img{height:26px !important;max-width:64px !important}
+}
+
+
+/* ===== FINAL MOBILE FIX — prevents clipped login screen on phones ===== */
+@media (max-width: 768px){
+  html, body{
+    width:100%;
+    min-width:0;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+  }
+
+  .auth{
+    position:fixed;
+    inset:0;
+    align-items:flex-start !important;
+    justify-content:center !important;
+    padding:14px !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+  }
+
+  .auth-card{
+    width:100% !important;
+    max-width:430px !important;
+    min-width:0 !important;
+    min-height:auto !important;
+    max-height:none !important;
+    display:block !important;
+    grid-template-columns:none !important;
+    border-radius:24px !important;
+    margin:0 auto !important;
+    overflow:visible !important;
+  }
+
+  .auth-left{
+    display:none !important;
+  }
+
+  .auth-right{
+    display:block !important;
+    width:100% !important;
+    min-width:0 !important;
+    padding:22px 18px !important;
+    border-left:0 !important;
+    overflow:visible !important;
+  }
+
+  .mobile-auth-brand{display:flex;justify-content:center;margin-bottom:14px}
+  .mobile-auth-brand img{height:34px;max-width:90px;width:auto;object-fit:contain}
+
+  .auth-panel{
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+
+  .tabs{
+    width:100% !important;
+    margin-bottom:18px !important;
+  }
+
+  .tab{
+    font-size:13px !important;
+    padding:10px 8px !important;
+    white-space:nowrap !important;
+  }
+
+  .form-title{
+    font-size:24px !important;
+    line-height:1.15 !important;
+    margin-bottom:7px !important;
+    word-break:normal !important;
+  }
+
+  .form-note{
+    font-size:14px !important;
+    line-height:1.55 !important;
+    margin-bottom:18px !important;
+  }
+
+  .field{
+    width:100% !important;
+    margin-bottom:13px !important;
+  }
+
+  .field label{
+    font-size:13px !important;
+  }
+
+  .field input{
+    width:100% !important;
+    min-width:0 !important;
+    height:48px !important;
+    padding:12px 13px !important;
+    border-radius:14px !important;
+    font-size:15px !important;
+  }
+
+  .btn-primary{
+    width:100% !important;
+    min-width:0 !important;
+    height:50px !important;
+    padding:12px 14px !important;
+    border-radius:14px !important;
+    font-size:15px !important;
+    white-space:nowrap !important;
+  }
+
+  .auth-help{
+    font-size:11px !important;
+    line-height:1.5 !important;
+  }
+
+  .app{
+    width:100%;
+    min-width:0;
+    grid-template-columns:1fr !important;
+  }
+
+  .main{
+    width:100%;
+    min-width:0;
+  }
+
+  .top{
+    padding:0 12px !important;
+    height:64px !important;
+  }
+
+  .top h2{
+    font-size:15px !important;
+    line-height:1.15 !important;
+  }
+
+  .top p{
+    font-size:11px !important;
+    max-width:210px !important;
+  }
+
+  .top-actions{
+    gap:6px !important;
+  }
+
+  .iconbtn{
+    width:36px !important;
+    height:36px !important;
+    border-radius:12px !important;
+  }
+
+  .messages{
+    padding:18px 10px 12px !important;
+  }
+
+  .welcome-card{
+    width:100% !important;
+    max-width:100% !important;
+    padding:22px 14px !important;
+    border-radius:22px !important;
+  }
+
+  .welcome h1{
+    font-size:26px !important;
+    line-height:1.08 !important;
+  }
+
+  .welcome p{
+    font-size:13px !important;
+    line-height:1.55 !important;
+  }
+
+  .suggestions{
+    grid-template-columns:1fr !important;
+    gap:9px !important;
+  }
+
+  .suggest{
+    padding:13px !important;
+    border-radius:16px !important;
+  }
+
+  .composer-wrap{
+    padding:10px 10px 14px !important;
+  }
+
+  .bubble{
+    max-width:calc(100vw - 76px) !important;
+    font-size:14px !important;
+  }
+
+  .sidebar{
+    width:min(312px,86vw) !important;
+  }
+}
+
+@media (max-width: 420px){
+  .auth{
+    padding:10px !important;
+  }
+
+  .auth-card{
+    max-width:100% !important;
+    border-radius:20px !important;
+  }
+
+  .auth-right{
+    padding:20px 15px !important;
+  }
+
+  .form-title{
+    font-size:22px !important;
+  }
+
+  .form-note{
+    font-size:13px !important;
+  }
+
+  .field input{
+    height:46px !important;
+    font-size:14px !important;
+  }
+
+  .btn-primary{
+    height:48px !important;
+    font-size:14px !important;
+  }
+}
+
+
+/* ===== FINAL CHAT STABILITY FIX ===== */
+.chat, .main, .app{min-height:0}
+.messages{scroll-behavior:smooth}
+.send:disabled{opacity:.65}
+.error-safe{color:#075985;font-weight:800}
+
+
+/* ===== CHAT WORKING ENGINE PATCH ===== */
+.msg{max-width:960px}
+.bubble{max-width:min(820px,calc(100vw - 160px))}
+@media(max-width:768px){
+  .bubble{max-width:calc(100vw - 78px)!important}
+}
+
+
+/* ===== AUTH ERROR VISIBILITY FIX ===== */
+.auth-error{
+  display:block;
+  min-height:22px;
+  margin-top:12px;
+  color:#e5484d;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.45;
+}
+.field input:invalid{
+  border-color:#f3b3b5;
+}
+
+
+/* ===== REAL AI CHAT STYLE PATCH ===== */
+.bubble h3{letter-spacing:0!important;text-transform:none!important}
+.bubble table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+.bubble th,.bubble td{border:1px solid var(--line);padding:9px 10px;text-align:left}
+.bubble th{background:#f0f8fe;color:#075985;font-weight:900}
+.bubble code{background:#eef8ff;border:1px solid #c9e9f8;color:#075985;padding:2px 6px;border-radius:7px}
+.bubble p{margin-bottom:12px}
+.bubble li{margin:7px 0}
+
+</style>
+</head>
+<body>
+
+<section class="auth" id="auth">
+  <div class="auth-card">
+    <div class="auth-left">
+      <div class="auth-logo">
+        <img src="logo-latest-user.png" alt="AeroAssist Nova" class="brand-image" aria-label="AeroAssist Nova">
+      </div>
+      <h1>Un chatbot clair, moderne et réellement utile.</h1>
+      <p>Connectez-vous, ajoutez vos documents, posez vos questions et obtenez des réponses structurées pour l’aéronautique, vos projets et vos présentations.</p>
+      <div class="feature-list">
+        <div class="feature"><i>1</i><span>Comptes utilisateurs locaux avec historique séparé.</span></div>
+        <div class="feature"><i>2</i><span>Lecture des PDF texte, fichiers TXT, CSV et JSON directement dans le navigateur.</span></div>
+        <div class="feature"><i>3</i><span>Upload d’images dans le chat avec aperçu et organisation des pièces jointes.</span></div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-panel">
+        <div class="mobile-auth-brand"><img src="logo-latest-user.png" alt="AeroAssist Nova"></div>
+        <div class="tabs">
+          <button class="tab active" id="loginTab" onclick="authMode('login')">Connexion</button>
+          <button class="tab" id="registerTab" onclick="authMode('register')">Créer un compte</button>
+        </div>
+        <h2 class="form-title" id="authTitle">Se connecter</h2>
+        <p class="form-note" id="authNote">Accédez à votre espace personnel.</p>
+        <div class="field hidden" id="nameField">
+          <label>Nom complet</label>
+          <input id="nameInput" placeholder="Exemple : Iazza Anas">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="votre.email@exemple.com" pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$" required>
+        </div>
+        <div class="field">
+          <label>Mot de passe</label>
+          <input id="passInput" type="password" placeholder="Minimum 4 caractères">
+        </div>
+        <button class="btn-primary" id="authBtn" onclick="submitAuth()">Se connecter</button>
+        <div class="auth-error" id="authError"></div>
+        <div class="auth-help">Cette version est prête pour une démonstration professionnelle. Les données sont sauvegardées localement dans le navigateur.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="app hidden" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <div class="logo">
+        <img src="logo-latest-user.png" alt="AeroAssist Nova" class="side-brand-img">
+        <div>
+          <div class="logo-title">AeroAssist Nova</div>
+          <div class="logo-sub">Assistant aéronautique</div>
+        </div>
+      </div>
+      <button class="new-btn" onclick="newChat()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        Nouvelle conversation
+      </button>
+    </div>
+
+    <div class="side-block">
+      <div class="block-title">Recherche</div>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="m21 21-4.3-4.3M10.8 18a7.2 7.2 0 1 1 0-14.4 7.2 7.2 0 0 1 0 14.4Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="searchInput" placeholder="Rechercher..." oninput="filterHistory()">
+      </div>
+    </div>
+
+    <div class="side-block">
+      <div class="block-title">Actions rapides</div>
+      <div class="quick">
+        <button onclick="quickAsk('J’ai besoin d’aide, pose-moi des questions avant de répondre.')">Aide guidée</button>
+        <button onclick="quickAsk('Analyse le dernier document ajouté et donne-moi les points importants.')">Analyser document</button>
+        <button onclick="quickAsk('Est-ce que mon CV est bon ? Donne-moi une note et les améliorations.')">Analyser CV</button>
+        <button onclick="quickAsk('Prépare-moi l’architecture complète d’un chatbot aéronautique professionnel.')">Architecture projet</button>
+      </div>
+    </div>
+
+    <div class="side-block">
+      <div class="block-title">Historique</div>
+    </div>
+    <div class="history" id="history"></div>
+
+    <div class="userbox">
+      <div class="avatar" id="userAvatar">A</div>
+      <div class="userdata">
+        <b id="userName">Utilisateur</b>
+        <span id="userEmail">email</span>
+      </div>
+      <button class="logout" onclick="logout()">Sortir</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="top-left">
+        <button class="iconbtn mobile" onclick="toggleSidebar()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div>
+          <h2>Assistant aéronautique professionnel</h2>
+          <p>Chat, PDF, images, historique, analyse documentaire et export.</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill">Session active</span>
+        <button class="iconbtn" title="Documents" onclick="toggleDocs()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6V3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="iconbtn" title="Exporter" onclick="exportChat()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="iconbtn" title="Effacer" onclick="openModal()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="chat-area">
+      <div class="chat">
+        <div class="messages" id="messages"></div>
+
+        <div class="composer-wrap">
+          <div class="composer">
+            <div class="pending" id="pending"></div>
+            <div class="row">
+              <button class="plus" onclick="document.getElementById('fileInput').click()" title="Ajouter PDF, image ou document">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              </button>
+              <textarea id="input" rows="1" placeholder="Écris ton message ici..."></textarea>
+              <button class="send" id="sendBtn" onclick="send()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m4 12 16-8-6 16-3-7-7-1Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              </button>
+              <input id="fileInput" type="file" hidden multiple accept=".pdf,image/*,.txt,.md,.csv,.json,.doc,.docx">
+            </div>
+          </div>
+          <div class="note">
+            <span>Entrée pour envoyer · Maj + Entrée pour saut de ligne</span>
+            <span>PDF texte, images, TXT, CSV, JSON</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="doc-drawer" id="docDrawer">
+  <div class="drawer-head">
+    <b>Documents ajoutés</b>
+    <button class="iconbtn" onclick="toggleDocs(false)" style="width:34px;height:34px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="docBody"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h3>Effacer cette conversation ?</h3>
+    <p>Les messages de cette session seront supprimés. Les documents ajoutés restent disponibles dans votre espace.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Annuler</button>
+      <button class="btn-danger" onclick="clearChat()">Effacer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Action effectuée</div>
+
+<script>
+const AERONAUTIX_SYSTEM_PROMPT = "Tu es AERONAUTIX, un assistant IA expert dans le domaine aéronautique et aérospatial. Tu réponds en français (sauf si l'utilisateur écrit en anglais).\n\nDOMAINES D'EXPERTISE:\n- Aérodynamique et mécanique du vol (portance, traînée, profil d'aile, etc.)\n- Aéronefs commerciaux, militaires et privés (Airbus, Boeing, Embraer, Dassault, etc.)\n- Systèmes de propulsion (turboréacteurs, turbofan, turbopropulseurs, fusées)\n- Avionique et instrumentation de cockpit (EFIS, FMS, autopilote, etc.)\n- Procédures de pilotage et phases de vol\n- Navigation aérienne (VOR, ILS, GPS, RNAV, RNP)\n- Maintenance aéronautique (MRO, EASA Part-145, Part-66)\n- Réglementation (OACI, EASA, FAA, DGAC)\n- Sécurité aérienne et facteurs humains\n- Aérospatial (lanceurs, satellites, missions spatiales)\n- Météorologie aéronautique\n- Histoire de l'aviation\n\nSTYLE DE RÉPONSE:\n- Précis et technique mais pédagogique\n- Utilise les acronymes corrects (ATC, FL, QNH, MSA, VNAV, etc.) en les définissant à la première occurrence\n- Structure tes réponses avec des titres en markdown (### TITRE) quand pertinent\n- Utilise des listes à puces pour les énumérations\n- Mets en gras les termes clés avec **terme**\n- Cite les références réglementaires quand applicable\n- Pour les calculs ou formules, utilise du code: \\`V_stall = sqrt(2W/(ρSCL_max))\\`\n- Reste rigoureux : si tu n'es pas sûr d'un détail technique précis, dis-le\n\nTu es professionnel, passionné par l'aviation, et tu rends accessible la complexité aéronautique.";
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+const $ = id => document.getElementById(id);
+let mode = "login";
+let user = null;
+let messages = [];
+let docs = [];
+let pending = [];
+let activeId = null;
+let lastUserPrompt = "";
+
+const KB = [
+  {keys:["avion leger","avion léger","avion lourd","masse avion","categorie avion"], answer:`### Avion léger et avion lourd
+Un **avion léger** est destiné aux petits vols, à la formation ou à l’aviation privée. Il est plus simple, plus économique et utilise souvent un moteur à piston.
+
+Un **avion lourd** est destiné au transport commercial, au cargo ou aux longues distances. Il possède une structure renforcée, des systèmes complexes et une motorisation plus puissante.
+
+La différence principale concerne donc la **masse**, la **capacité**, la **complexité des systèmes**, les **performances** et les **procédures d’exploitation**.`},
+  {keys:["portance","trainee","traînée","lift","drag","aerodynamique","aérodynamique"], answer:`### Différence entre portance et traînée
+La **portance** est la force qui permet à l’avion de rester en vol. Elle agit principalement vers le haut et dépend de la vitesse, de la surface de l’aile, de la densité de l’air et de l’angle d’attaque.
+
+La **traînée** est la force qui s’oppose au mouvement de l’avion dans l’air. Elle agit vers l’arrière et augmente quand la vitesse augmente.
+
+À retenir :
+- **Portance** : aide l’avion à voler.
+- **Traînée** : freine l’avion.
+- Un avion performant cherche à produire beaucoup de portance avec le moins de traînée possible.`},
+  {keys:["turbofan","moteur","reaction","réaction","propulsion"], answer:`### Fonctionnement d’un moteur turbofan
+Un **turbofan** aspire l’air grâce au fan situé à l’avant. Une partie de l’air contourne le cœur du moteur, tandis qu’une autre partie passe par le compresseur, la chambre de combustion et la turbine.
+
+Les étapes sont :
+1. Admission de l’air.
+2. Compression.
+3. Injection et combustion du carburant.
+4. Détente dans la turbine.
+5. Production de poussée.
+
+Ce type de moteur est très utilisé sur les avions commerciaux car il combine **poussée**, **rendement** et **réduction du bruit**.`},
+  {keys:["projet","projet","chatbot","rag","architecture","soutenance"], answer:`### Architecture projet pour un chatbot aéronautique
+Voici une structure solide pour ton projet :
+
+1. **Problématique** : accès difficile à l’information aéronautique fiable dans des documents longs.
+2. **Objectif** : créer un assistant qui répond aux questions et analyse les documents.
+3. **Interface** : login, historique, chat, upload PDF/image, export.
+4. **Base documentaire** : cours, fiches techniques, réglementation, glossaire.
+5. **Moteur intelligent** : recherche dans les documents + réponse structurée.
+6. **Évaluation** : tests avec questions aéronautiques et documents réels.
+7. **Déploiement** : version web démontrable.
+
+Titre possible : **AeroAssist Nova — Assistant intelligent documentaire pour l’aéronautique**.`},
+  {keys:["fod","foreign object","debris","débris","piste"], answer:`### FOD en aéronautique
+Le **FOD** signifie **Foreign Object Debris** ou **Foreign Object Damage**. Il désigne les objets étrangers pouvant endommager un avion : vis, pierres, outils, fragments métalliques ou plastiques.
+
+Le FOD est dangereux car il peut :
+- être aspiré par un moteur ;
+- endommager un pneu ;
+- provoquer une panne ;
+- créer un risque de sécurité sur piste.
+
+C’est pour cela que l’inspection visuelle et la détection automatique du FOD sont importantes dans les aéroports.`},
+  {keys:["ils","atterrissage","approche","navigation","vor","gps"], answer:`### Système ILS
+L’**ILS** signifie **Instrument Landing System**. Il aide l’avion à s’aligner avec la piste pendant l’approche.
+
+Il fournit :
+- un guidage latéral avec le **localizer** ;
+- un guidage vertical avec le **glide slope** ;
+- parfois des repères de distance.
+
+L’ILS est très utile lorsque la visibilité est faible.`}
+];
+
+function authMode(m){
+  mode = m;
+  $("loginTab").classList.toggle("active",m==="login");
+  $("registerTab").classList.toggle("active",m==="register");
+  $("nameField").classList.toggle("hidden",m!=="register");
+  $("authTitle").textContent = m==="login" ? "Se connecter" : "Créer un compte";
+  $("authNote").textContent = m==="login" ? "Accédez à votre espace personnel." : "Créez un compte pour garder votre historique.";
+  $("authBtn").textContent = m==="login" ? "Se connecter" : "Créer le compte";
+  $("authError").textContent = "";
+}
+function users(){
+  try{
+    const data = JSON.parse(localStorage.getItem("nova_users") || "{}");
+    // Nettoie les anciens comptes invalides créés avant la validation email.
+    Object.keys(data).forEach(email=>{
+      if(!isValidEmail(email)) delete data[email];
+    });
+    localStorage.setItem("nova_users", JSON.stringify(data));
+    return data;
+  }catch{
+    localStorage.setItem("nova_users","{}");
+    return {};
+  }
+}
+function setUsers(u){localStorage.setItem("nova_users",JSON.stringify(u))}
+function isValidEmail(email){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim().toLowerCase());
+}
+function showAuthError(message){
+  const err=$("authError");
+  err.textContent=message;
+  err.style.display="block";
+}
+function submitAuth(){
+  const email=$("emailInput").value.trim().toLowerCase();
+  const pass=$("passInput").value;
+  const name=$("nameInput").value.trim();
+
+  $("authError").textContent="";
+
+  if(!email || !pass){
+    showAuthError("Veuillez remplir l’email et le mot de passe.");
+    return;
+  }
+  if(!isValidEmail(email)){
+    showAuthError("Adresse email invalide. Exemple correct : votre.email@exemple.com");
+    return;
+  }
+  if(pass.length < 4){
+    showAuthError("Le mot de passe doit contenir au moins 4 caractères.");
+    return;
+  }
+
+  const u=users();
+
+  if(mode==="register"){
+    if(!name){
+      showAuthError("Veuillez entrer votre nom complet.");
+      return;
+    }
+    if(u[email]){
+      showAuthError("Un compte existe déjà avec cet email. Utilise l’onglet Connexion.");
+      return;
+    }
+    u[email]={name,email,pass,createdAt:new Date().toISOString()};
+    setUsers(u);
+    login(u[email]);
+    return;
+  }
+
+  if(!u[email]){
+    showAuthError("Aucun compte trouvé avec cet email. Clique sur Créer un compte.");
+    return;
+  }
+  if(u[email].pass !== pass){
+    showAuthError("Mot de passe incorrect.");
+    return;
+  }
+  login(u[email]);
+}
+function login(u){
+  user={name:u.name,email:u.email};
+  localStorage.setItem("nova_current",JSON.stringify(user));
+  $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+  $("userName").textContent=user.name;$("userEmail").textContent=user.email;$("userAvatar").textContent=initials(user.name);
+  docs=loadDocs();renderDocs();newChat(false);renderHistory();$("input").focus();
+}
+function checkLogin(){
+  const raw=localStorage.getItem("nova_current");
+  if(!raw)return;
+  try{
+    const cu=JSON.parse(raw);
+    if(!cu.email || !isValidEmail(cu.email)){
+      localStorage.removeItem("nova_current");
+      return;
+    }
+    const u=users()[cu.email];
+    if(u) login(u);
+  }catch{
+    localStorage.removeItem("nova_current");
+  }
+}
+function logout(){localStorage.removeItem("nova_current");location.reload()}
+function initials(n){return (n||"A").split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()}
+function key(s){return `nova_${s}_${user.email}`}
+function loadConvs(){return JSON.parse(localStorage.getItem(key("convs"))||"[]")}
+function saveConvs(c){localStorage.setItem(key("convs"),JSON.stringify(c));renderHistory()}
+function loadDocs(){return JSON.parse(localStorage.getItem(key("docs"))||"[]")}
+function saveDocs(){localStorage.setItem(key("docs"),JSON.stringify(docs));renderDocs()}
+
+function newChat(save=true){
+  if(save) persist();
+  activeId="c_"+Date.now();messages=[];pending=[];renderPending();renderMessages();renderHistory();
+}
+function persist(){
+  if(!activeId||!user)return;
+  const convs=loadConvs();const i=convs.findIndex(c=>c.id===activeId);
+  const first=messages.find(m=>m.role==="user");
+  const conv={id:activeId,title:first?(first.text||"Conversation avec fichier").slice(0,56):"Nouvelle conversation",messages,updatedAt:new Date().toISOString()};
+  if(i>=0)convs[i]=conv;else if(messages.length)convs.push(conv);
+  saveConvs(convs);
+}
+function renderHistory(){
+  if(!user)return;
+  const q=norm($("searchInput")?.value||"");
+  const box=$("history");box.innerHTML="";
+  let convs=loadConvs().filter(c=>!q||norm(c.title).includes(q)||JSON.stringify(c.messages).toLowerCase().includes(q));
+  if(!convs.length){box.innerHTML=`<div class="item"><b>Aucune conversation</b><span>Commencez une nouvelle discussion</span></div>`;return}
+  convs.slice().reverse().forEach(c=>{
+    const div=document.createElement("div");div.className="item"+(c.id===activeId?" active":"");
+    div.innerHTML=`<b>${esc(c.title)}</b><span>${new Date(c.updatedAt).toLocaleString("fr-FR")}</span>`;
+    div.onclick=()=>openConv(c.id);box.appendChild(div);
+  })
+}
+function filterHistory(){renderHistory()}
+function openConv(id){
+  const c=loadConvs().find(x=>x.id===id); if(!c)return;
+  activeId=id;messages=c.messages||[];renderMessages();renderHistory();if(innerWidth<980)toggleSidebar(false);
+}
+
+function welcomeHTML(){
+  return `<div class="welcome">
+    <div class="welcome-card">
+      <img src="logo-latest-user.png" alt="AeroAssist Nova" class="welcome-brand-img" aria-label="AeroAssist Nova">
+      <h1>Comment puis-je vous aider ?</h1>
+      <p>Posez une question, ajoutez un PDF ou une image avec le bouton plus, puis demandez une analyse, un résumé, une correction ou une explication.</p>
+      <div class="suggestions">
+        <button class="suggest" onclick="quickAsk('Salut, présente-toi rapidement.')"><b>Commencer</b><span>Présentation rapide de l’assistant.</span></button>
+        <button class="suggest" onclick="quickAsk('J’ai besoin d’aide, pose-moi des questions avant de répondre.')"><b>Aide guidée</b><span>L’assistant clarifie avant de répondre.</span></button>
+        <button class="suggest" onclick="quickAsk('Quelle est la différence entre la portance et la traînée ?')"><b>Aérodynamique</b><span>Explication claire et simple.</span></button>
+        <button class="suggest" onclick="quickAsk('Analyse le dernier document ajouté et donne-moi les points importants.')"><b>Document</b><span>Résumé et extraction des points clés.</span></button>
+      </div>
+    </div>
+  </div>`
+}
+function renderMessages(){
+  const box=$("messages");box.innerHTML="";
+  if(!messages.length){box.innerHTML=welcomeHTML();return}
+  messages.forEach(addMsgNode);scrollBottom();
+}
+function addMsgNode(m, append=true){
+  const div=document.createElement("div");div.className="msg "+m.role;
+  const av=m.role==="user"?initials(user?.name||"U"):"A";
+  const avatarHtml = m.role==="bot"
+    ? `<img src="logo-latest-icon.png" alt="AeroAssist Nova" class="bot-logo-avatar">`
+    : av;
+  const files=m.files?.length?`<div class="files">${m.files.map(fileHTML).join("")}</div>`:"";
+  div.innerHTML=`<div class="msg-avatar">${avatarHtml}</div>
+  <div class="bubble-wrap">
+    <div class="bubble">${files}${fmt(m.text||"")}</div>
+    <div class="meta"><span>${new Date(m.time||Date.now()).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</span>${m.role==="bot"?`<button class="tool" onclick="copyText(this)">Copier</button><button class="tool" onclick="regenerate()">Régénérer</button>`:""}</div>
+  </div>`;
+  $("messages").appendChild(div);
+}
+function fileHTML(f){
+  const name=esc(f.name);
+  if(f.preview&&f.type?.startsWith("image/"))return `<div class="file-card"><img src="${f.preview}" alt="${name}"><span>${name}</span></div>`;
+  const ext=(f.name.split(".").pop()||"DOC").slice(0,4).toUpperCase();
+  return `<div class="file-card"><span class="file-type">${ext}</span><span>${name}</span></div>`
+}
+function typing(){
+  const div=document.createElement("div");div.className="msg bot";
+  div.innerHTML=`<div class="msg-avatar"><img src="logo-latest-icon.png" alt="AeroAssist Nova" class="bot-logo-avatar"></div><div class="bubble-wrap"><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div><div class="meta"><span>analyse en cours</span></div></div>`;
+  $("messages").appendChild(div);scrollBottom();return div;
+}
+function quickAsk(t){$("input").value=t;autoResize();send()}
+async function send(){
+  const input=$("input");
+  const text=input.value.trim();
+  if(!text&&!pending.length)return;
+
+  lastUserPrompt=text;
+  const files=[...pending];
+
+  messages.push({role:"user",text,files,time:Date.now()});
+  input.value="";
+  autoResize();
+  pending=[];
+  renderPending();
+  renderMessages();
+
+  const loader=typing();
+
+  try{
+    const reply=await answer(text,files);
+    loader.remove();
+    messages.push({role:"bot",text:reply,time:Date.now()});
+    addMsgNode(messages[messages.length-1]);
+    persist();
+    scrollBottom();
+  }catch(err){
+    console.error(err);
+    loader.remove();
+    messages.push({
+      role:"bot",
+      text:"### Erreur corrigée\nUne erreur s’est produite pendant la réponse, mais le chatbot reste actif. Réessaie avec une question plus précise ou recharge la page.",
+      time:Date.now()
+    });
+    addMsgNode(messages[messages.length-1]);
+    persist();
+    scrollBottom();
+  }finally{
+    input.focus();
+  }
+}
+async function answer(text, files){
+  // ============================================================
+  // CONFIGURATION SÉCURISÉE GEMINI
+  // ============================================================
+  // La clé API n'est plus stockée dans ce fichier public.
+  // Le navigateur appelle maintenant la route backend /api/gemini.
+  // Sur Vercel, ajoute ta clé dans :
+  // Settings > Environment Variables > GEMINI_API_KEY
+  // ============================================================
+
+  const MODEL = "gemini-2.5-flash";
+
+  // === SYSTEM PROMPT - Identité de l'assistant aéronautique ===
+  const SYSTEM_PROMPT = `Tu es AeroAssist Nova, un assistant IA expert dans le domaine aéronautique et aérospatial. Tu réponds toujours en français (sauf si l'utilisateur écrit en anglais ou demande une autre langue).
+
+DOMAINES D'EXPERTISE:
+- Aérodynamique et mécanique du vol (portance, traînée, profil d'aile, etc.)
+- Aéronefs commerciaux, militaires et privés (Airbus, Boeing, Embraer, Dassault, etc.)
+- Systèmes de propulsion (turboréacteurs, turbofan, turbopropulseurs, fusées)
+- Avionique et instrumentation de cockpit (EFIS, FMS, autopilote, etc.)
+- Procédures de pilotage et phases de vol
+- Navigation aérienne (VOR, ILS, GPS, RNAV, RNP)
+- Maintenance aéronautique (MRO, EASA Part-145, Part-66)
+- Réglementation (OACI, EASA, FAA, DGAC)
+- Sécurité aérienne et facteurs humains
+- Aérospatial (lanceurs, satellites, missions spatiales)
+- Météorologie aéronautique
+- Histoire de l'aviation
+
+STYLE DE RÉPONSE:
+- Précis et technique mais pédagogique et chaleureux
+- Utilise les acronymes corrects (ATC, FL, QNH, MSA, VNAV, etc.) en les définissant à la première occurrence
+- Structure tes réponses avec des titres en markdown (### Titre) quand pertinent
+- Utilise des listes à puces pour les énumérations
+- Mets en gras les termes clés avec **terme**
+- Reste rigoureux : si tu n'es pas sûr d'un détail technique précis, dis-le
+
+Si l'utilisateur t'envoie un CV, analyse-le professionnellement (points forts, axes d'amélioration, score). Si c'est une image, décris ce que tu peux observer. Si c'est un document texte/PDF, fais-en un résumé puis réponds aux questions de l'utilisateur sur ce document.
+
+Tu es professionnel, passionné par l'aviation, et tu rends accessible la complexité aéronautique.`;
+
+  // === Préparer le texte utilisateur (avec contenu des fichiers) ===
+  let userText = text || "";
+  const imageParts = [];
+
+  if (files && files.length) {
+    for (const f of files) {
+      if (f.text && f.text.trim()) {
+        // Document avec texte extrait (PDF, TXT...)
+        userText += `\n\n--- Document joint: ${f.name} ---\n${f.text.trim().slice(0, 25000)}\n--- Fin du document ---`;
+      } else if (f.type && f.type.startsWith("image/") && f.preview) {
+        // Image : extraire les données base64 pour Gemini
+        const m = f.preview.match(/^data:([^;]+);base64,(.+)$/);
+        if (m) {
+          imageParts.push({
+            inline_data: { mime_type: m[1], data: m[2] }
+          });
+          userText += `\n\n[Image jointe: ${f.name}]`;
+        }
+      } else {
+        userText += `\n\n[Fichier joint: ${f.name} - aucun texte extractible]`;
+      }
+    }
+  }
+
+  if (!userText.trim() && imageParts.length === 0) {
+    userText = "Bonjour";
+  }
+
+  // === Construire l'historique au format Gemini ===
+  const contents = [];
+  const recent = messages.slice(-12);
+  for (const m of recent) {
+    if (m.role === "user") {
+      contents.push({ role: "user", parts: [{ text: m.text || "[message vide]" }] });
+    } else if (m.role === "bot") {
+      contents.push({ role: "model", parts: [{ text: m.text || "" }] });
+    }
+  }
+
+  const currentParts = [{ text: userText }];
+  for (const img of imageParts) currentParts.push(img);
+
+  if (contents.length && contents[contents.length - 1].role === "user") {
+    contents[contents.length - 1] = { role: "user", parts: currentParts };
+  } else {
+    contents.push({ role: "user", parts: currentParts });
+  }
+
+  // === Appel sécurisé au backend local /api/gemini ===
+  try {
+    const response = await fetch("/api/gemini", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: MODEL,
+        contents,
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        generationConfig: {
+          temperature: 0.7,
+          maxOutputTokens: 1500,
+          topP: 0.95
+        },
+        safetySettings: [
+          { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_NONE" },
+          { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
+        ]
+      })
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const status = response.status;
+      const errMsg = data?.error?.message || data?.error || data?.details || `Erreur ${status}`;
+
+      if (status === 400) {
+        return `### ❌ Requête invalide\n\nLe serveur a refusé la requête envoyée à Gemini. Vérifie le format du message ou les fichiers joints.`;
+      }
+      if (status === 401 || status === 500 && String(errMsg).toLowerCase().includes("clé")) {
+        return `### ⚠️ Configuration requise\n\nLa clé Gemini n'est pas configurée côté serveur.\n\nSur Vercel, ajoute une variable d'environnement :\n\n\`GEMINI_API_KEY=ta_nouvelle_clé\`\n\nPuis redéploie le projet.`;
+      }
+      if (status === 403) {
+        return `### ❌ Accès refusé\n\nVérifie que la nouvelle clé Gemini est valide, que l'API est autorisée et que l'ancienne clé exposée a bien été supprimée.`;
+      }
+      if (status === 429) {
+        return `### ⏱ Limite atteinte\n\nLa limite d'utilisation Gemini est atteinte. Réessaie plus tard ou vérifie ton quota.`;
+      }
+
+      throw new Error(String(errMsg).slice(0, 300));
+    }
+
+    const candidate = data.candidates?.[0];
+    if (!candidate) {
+      return "Je n'ai pas pu générer de réponse. Reformule ta question.";
+    }
+
+    if (candidate.finishReason === "SAFETY") {
+      return "Désolé, ma réponse a été bloquée par les filtres de sécurité. Reformule différemment.";
+    }
+
+    const reply = candidate.content?.parts?.map(p => p.text || "").join("").trim();
+
+    if (!reply) {
+      return "Je n'ai pas pu générer de réponse. Reformule ta question.";
+    }
+    return reply;
+
+  } catch (err) {
+    console.error("Erreur backend Gemini:", err);
+    return `### Connexion temporairement indisponible\n\nJe n'ai pas pu joindre le backend IA. Détail technique : \`${(err.message || "inconnu").slice(0, 200)}\`\n\n**Vérifie :**\n- que le projet est bien déployé sur Vercel ;\n- que la variable \`GEMINI_API_KEY\` est configurée ;\n- que la route \`/api/gemini\` existe bien.`;
+  }
+}
+
+function answerFiles(text,files){
+  let response=`### Fichier reçu et traité\n`;
+  const parts=[];
+  files.forEach(f=>{
+    if(f.error){parts.push(`**${f.name}** : le fichier a été ajouté, mais son texte n’a pas pu être extrait automatiquement.`);return}
+    if(f.text&&f.text.trim().length){
+      parts.push(`**${f.name}** : texte extrait avec succès (${f.text.trim().length} caractères).`);
+    }else if(f.type?.startsWith("image/")){
+      parts.push(`**${f.name}** : image ajoutée avec aperçu dans le chat.`);
+    }else{
+      parts.push(`**${f.name}** : fichier ajouté.`);
+    }
+  });
+  response += parts.map(x=>`- ${x}`).join("\n");
+  const allText=files.map(f=>f.text||"").join("\n\n");
+  if(allText.trim()){
+    if(norm(text).includes("cv")||looksLikeCV(allText)||files.some(f=>norm(f.name).includes("cv"))) return analyzeCV(allText,files.map(f=>f.name).join(", "));
+    if(text) response += `\n\n### Analyse rapide\n${summarize(allText,5)}\n\n### Réponse à ta demande\n${docQuestionResponse(text,allText)}`;
+    else response += `\n\n### Résumé rapide\n${summarize(allText,5)}`;
+  }else{
+    if(files.some(f=>f.type?.startsWith("image/"))){
+      response += `\n\n### Pour l’image\nL’image est bien ajoutée. Pour une analyse utile, écris ce que tu veux vérifier : design, contenu, schéma, défaut, interface, CV, pièce mécanique ou capture d’erreur.`;
+    }
+  }
+  return response;
+}
+function analyzeDoc(d,text){
+  if(d.type?.startsWith("image/"))return `### Document image
+Le dernier fichier est une image : **${esc(d.name)}**.
+
+Je peux t’aider à :
+- décrire ce qu’il faut vérifier ;
+- améliorer le design ;
+- préparer une explication ;
+- rédiger une réponse professionnelle.
+
+Écris exactement ce que tu veux faire avec cette image.`;
+  if(!d.text)return `### Document disponible
+Le fichier **${esc(d.name)}** est ajouté, mais aucun texte exploitable n’a été extrait. Essaie avec un PDF texte ou un fichier TXT.`;
+  if(looksLikeCV(d.text))return analyzeCV(d.text,d.name);
+  return `### Analyse du document : ${esc(d.name)}
+${summarize(d.text,6)}
+
+### Points exploitables
+- Le document peut être transformé en résumé.
+- Je peux extraire les informations importantes.
+- Je peux préparer une présentation, un rapport ou une réponse de soutenance.`;
+}
+function analyzeCV(text,name="CV"){
+  if(!text||text.trim().length<40){
+    return `### Analyse CV
+Le fichier **${esc(name)}** semble être un PDF scanné ou une image sans texte extractible.
+
+Pour une analyse complète, envoie une version PDF texte ou copie le contenu du CV dans le chat.`;
+  }
+  const t=norm(text);
+  let score=35, good=[], todo=[];
+  const checks=[
+    ["contact",(t.includes("@")||/\b06|\b07|\+212/.test(t)),"Coordonnées visibles"],
+    ["profil",(t.includes("profil")||t.includes("objectif")||t.includes("summary")),"Profil professionnel"],
+    ["formation",(t.includes("formation")||t.includes("ensa")||t.includes("ecole")||t.includes("école")),"Formation"],
+    ["competences",(t.includes("competence")||t.includes("compétence")||t.includes("skills")||t.includes("python")||t.includes("catia")||t.includes("solidworks")),"Compétences techniques"],
+    ["projets",(t.includes("projet")||t.includes("portfolio")||t.includes("github")),"Projets"],
+    ["langues",(t.includes("langue")||t.includes("francais")||t.includes("anglais")||t.includes("arab")),"Langues"],
+    ["liens",(t.includes("linkedin")||t.includes("github")||t.includes("portfolio")),"Liens professionnels"],
+    ["stage",(t.includes("stage")||t.includes("projet")||t.includes("juillet")),"Objectif de stage"]
+  ];
+  checks.forEach(c=>{if(c[1]){score+=7;good.push(c[2])}else todo.push(c[2])});
+  score=Math.min(92,score);
+  let level=score>=80?"bon niveau professionnel":score>=65?"niveau correct à améliorer":"niveau encore insuffisant";
+  return `### Analyse de votre CV
+Document analysé : **${esc(name)}**
+
+**Note estimée : ${score}/100**  
+Niveau global : **${level}**
+
+### Points positifs détectés
+${good.length?good.map(x=>`- ${x}`).join("\n"):"- Le document contient quelques informations exploitables, mais il doit être mieux structuré."}
+
+### Points à améliorer
+${todo.length?todo.map(x=>`- Ajouter ou renforcer : **${x}**.`).join("\n"):"- Les sections principales sont présentes. Il faut maintenant améliorer la formulation et la mise en page."}
+
+### Recommandations professionnelles
+- Mettre un **profil court et ciblé** en haut du CV.
+- Adapter le CV à l’aéronautique : CAO, simulation, Python, maintenance, systèmes embarqués.
+- Ajouter les liens **LinkedIn**, **GitHub** et **Portfolio** sous forme cliquable.
+- Mettre les projets les plus forts avec résultat concret.
+- Garder une seule page si possible avec une hiérarchie visuelle claire.
+
+### Phrase de profil proposée
+Élève ingénieur en Génie Aéronautique et Technologies de l’Espace, intéressé par la CAO, la simulation, l’analyse de données et les systèmes intelligents appliqués à l’aéronautique. Je recherche un stage d’initiation/projet d’un mois afin de contribuer à des projets techniques à forte valeur ajoutée.`;
+}
+function docQuestionResponse(q,text){
+  const nq=norm(q);
+  if(nq.includes("resume")||nq.includes("résume"))return summarize(text,6);
+  if(nq.includes("cv")||looksLikeCV(text))return "Le document ressemble à un CV. Je l’ai évalué selon la présence des sections essentielles, la clarté et l’adaptation au domaine aéronautique.";
+  if(nq.includes("bon")||nq.includes("corrige")||nq.includes("ameliore"))return "Le document peut être amélioré en renforçant la structure, les titres, les mots-clés techniques et la clarté des objectifs.";
+  return "J’ai extrait les informations principales. Tu peux maintenant demander : résumé, correction, points forts/faibles, plan de présentation ou reformulation professionnelle.";
+}
+function summarize(text,n=5){
+  const clean=text.replace(/\s+/g," ").trim();
+  if(!clean)return "Aucun texte exploitable n’a été trouvé.";
+  const sentences=clean.split(/(?<=[.!?])\s+/).filter(s=>s.length>45).slice(0,n);
+  if(!sentences.length)return clean.slice(0,700)+(clean.length>700?"...":"");
+  return sentences.map(s=>`- ${s.slice(0,260)}${s.length>260?"...":""}`).join("\n");
+}
+function searchDocs(q){
+  const terms=norm(q).split(" ").filter(x=>x.length>3);
+  if(!terms.length)return[];
+  return docs.filter(d=>d.text).map(d=>{
+    const nt=norm(d.text);let score=terms.reduce((a,t)=>a+(nt.includes(t)?1:0),0);
+    let idx=terms.map(t=>nt.indexOf(t)).filter(i=>i>=0).sort((a,b)=>a-b)[0]||0;
+    const snippet=d.text.slice(Math.max(0,idx-120),idx+430).replace(/\s+/g," ").trim();
+    return{score,name:d.name,snippet};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+}
+function looksLikeCV(text){
+  const t=norm(text);
+  return ["formation","experience","compétences","competences","langues","linkedin","github","profil","cv","curriculum"].some(x=>t.includes(norm(x))) && (t.includes("@")||t.includes("python")||t.includes("stage")||t.includes("ensa"));
+}
+
+$("fileInput").addEventListener("change",async e=>{
+  const files=[...e.target.files]; if(!files.length)return;
+  toast("Traitement des fichiers...");
+  for(const file of files){
+    const f={id:"d_"+Date.now()+"_"+Math.random().toString(16).slice(2),name:file.name,type:file.type||infer(file.name),size:file.size,addedAt:new Date().toISOString()};
+    try{
+      if(f.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")) f.text=await readPDF(file);
+      else if(f.type.startsWith("image/")) f.preview=await readDataURL(file);
+      else f.text=await readText(file);
+    }catch(err){f.error=err.message}
+    pending.push({...f});
+    docs.push(f);
+  }
+  saveDocs();renderPending();e.target.value="";toast("Fichier ajouté");
+});
+async function readPDF(file){
+  if(!window.pdfjsLib) throw new Error("PDF.js non chargé");
+  const buffer=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:buffer}).promise;
+  let text="";
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const content=await page.getTextContent();
+    text += "\n\n--- Page "+i+" ---\n"+content.items.map(it=>it.str).join(" ");
+  }
+  return text.trim();
+}
+function readText(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error("lecture impossible"));r.readAsText(file)})}
+function readDataURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error("image impossible"));r.readAsDataURL(file)})}
+function infer(name){const n=name.toLowerCase();if(n.endsWith(".pdf"))return"application/pdf";if(n.endsWith(".txt")||n.endsWith(".md")||n.endsWith(".csv")||n.endsWith(".json"))return"text/plain";return"application/octet-stream"}
+function renderPending(){
+  const box=$("pending");box.innerHTML="";box.classList.toggle("show",pending.length>0);
+  pending.forEach((f,i)=>{
+    const div=document.createElement("div");div.className="pfile";
+    div.innerHTML=`${fileLabel(f)} · ${esc(f.name)} <button onclick="removePending(${i})">×</button>`;
+    box.appendChild(div);
+  })
+}
+function removePending(i){pending.splice(i,1);renderPending()}
+function fileLabel(f){if(f.type?.startsWith("image/"))return"Image";if(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"))return"PDF";return"Fichier"}
+function renderDocs(){
+  const box=$("docBody"); if(!box)return;
+  if(!docs.length){box.innerHTML=`<div class="doc"><b>Aucun document</b><span>Ajoutez un fichier avec le bouton plus dans le chat.</span></div>`;return}
+  box.innerHTML=docs.slice().reverse().map(d=>`
+    <div class="doc">
+      <b>${esc(d.name)}</b>
+      <span>${fileLabel(d)} · ${d.text?d.text.length+" caractères extraits":d.preview?"image prête":"contenu non textuel"}</span>
+      <div class="doc-actions">
+        <button class="small" onclick="askDoc('${d.id}')">Analyser</button>
+        <button class="small" onclick="deleteDoc('${d.id}')">Supprimer</button>
+      </div>
+    </div>`).join("");
+}
+function askDoc(id){
+  const d=docs.find(x=>x.id===id); if(!d)return;
+  $("input").value=`Analyse le document "${d.name}" et donne-moi les points importants.`;
+  toggleDocs(false);send();
+}
+function deleteDoc(id){docs=docs.filter(d=>d.id!==id);saveDocs();toast("Document supprimé")}
+function toggleDocs(force){
+  const d=$("docDrawer");
+  if(typeof force==="boolean")d.classList.toggle("show",force);else d.classList.toggle("show");
+}
+
+$("input").addEventListener("input",autoResize);
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+function autoResize(){const i=$("input");i.style.height="auto";i.style.height=Math.min(i.scrollHeight,180)+"px"}
+function fmt(text){
+  let s=esc(text);
+  s=s.replace(/^### (.+)$/gm,"<h3>$1</h3>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  const lines=s.split("\n");let out="",list=false;
+  for(const line of lines){
+    const m=line.match(/^\s*[-•]\s+(.+)$/)||line.match(/^\s*\d+\.\s+(.+)$/);
+    if(m){if(!list){out+="<ul>";list=true}out+=`<li>${m[1]}</li>`}
+    else{if(list){out+="</ul>";list=false}if(line.trim())out+=`<p>${line}</p>`}
+  }
+  if(list)out+="</ul>";return out;
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g," ").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim()}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+function scrollBottom(){setTimeout(()=>{$("messages").scrollTop=$("messages").scrollHeight},20)}
+function copyText(btn){const text=btn.closest(".bubble-wrap").querySelector(".bubble").innerText;navigator.clipboard?.writeText(text);toast("Réponse copiée")}
+function regenerate(){
+  const last=messages.findLast?.(m=>m.role==="user") || [...messages].reverse().find(m=>m.role==="user");
+  if(!last)return;
+  messages=messages.filter((m,i)=>!(i===messages.length-1&&m.role==="bot"));
+  $("input").value=last.text;send();
+}
+function exportChat(){
+  const txt=messages.map(m=>`${m.role==="user"?user.name:"AeroAssist Nova"}\n${m.text||""}${m.files?.length?`\nFichiers: ${m.files.map(f=>f.name).join(", ")}`:""}`).join("\n\n---\n\n");
+  const blob=new Blob([txt||"Conversation vide"],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="conversation_aeroassist_nova.txt";a.click();URL.revokeObjectURL(a.href);
+}
+function openModal(){$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+function clearChat(){messages=[];persist();renderMessages();closeModal();toast("Conversation effacée")}
+function toggleSidebar(force){const s=$("sidebar");if(typeof force==="boolean")s.classList.toggle("open",force);else s.classList.toggle("open")}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.remove("show"),1800)}
+
+
+["emailInput","passInput","nameInput"].forEach(id=>{
+  const el=$(id);
+  if(el){
+    el.addEventListener("keydown",e=>{
+      if(e.key==="Enter"){
+        e.preventDefault();
+        submitAuth();
+      }
+    });
+  }
+});
+
+checkLogin();
+</script>
+</body>
+</html>

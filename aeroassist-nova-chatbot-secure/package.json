@@ -1,0 +1,9 @@
+{
+  "name": "aeroassist-nova-chatbot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AeroAssist Nova - assistant IA aéronautique avec proxy Gemini sécurisé pour Vercel",
+  "scripts": {
+    "start": "vercel dev"
+  }
+}
